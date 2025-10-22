@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShareVolume - Builders FirstSource</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            margin: auto;
+        }
+        .result {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #e9ecef;
+        }
+        .result h2 {
+            margin: 0 0 10px;
+            color: #007bff;
+        }
+        .result span {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="share-entity-name">ShareVolume - Builders FirstSource</h1>
+        <div class="result">
+            <h2>Max Shares Outstanding</h2>
+            <p>Value: <span id="share-max-value">0</span></p>
+            <p>Fiscal Year: <span id="share-max-fy">N/A</span></p>
+        </div>
+        <div class="result">
+            <h2>Min Shares Outstanding</h2>
+            <p>Value: <span id="share-min-value">0</span></p>
+            <p>Fiscal Year: <span id="share-min-fy">N/A</span></p>
+        </div>
+    </div>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const cik = urlParams.get('CIK') || '0001316835';
+        const apiUrl = `https://api.example.com/data?cik=${cik}`;
+        
+        async function fetchData() {
+            const response = await fetch(apiUrl, {
+                method: 'GET',
+                headers: {
+                    'User-Agent': 'YourUserAgentHere'
+                }
+            });
+            const data = await response.json();
+            const entityName = data.entityName;
+            const shares = data.units.shares.filter(entry => entry.fy > "2020" && typeof entry.val === 'number');
+
+            if (shares.length) {
+                const maxShare = shares.reduce((prev, current) => (prev.val > current.val) ? prev : current);
+                const minShare = shares.reduce((prev, current) => (prev.val < current.val) ? prev : current);
+                
+                document.getElementById('share-entity-name').innerText = `ShareVolume - ${entityName}`;
+                document.getElementById('share-max-value').innerText = maxShare.val;
+                document.getElementById('share-max-fy').innerText = maxShare.fy;
+                document.getElementById('share-min-value').innerText = minShare.val;
+                document.getElementById('share-min-fy').innerText = minShare.fy;
+            }
+        }
+
+        fetchData();
+    </script>
+</body>
+</html>
